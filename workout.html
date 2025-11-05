@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的健身记录 - 专业版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: #4a6fa5;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .main-content {
+            padding: 30px;
+        }
+        
+        /* 分类管理区域 */
+        .management-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .management-section {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .management-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #4a6fa5;
+        }
+        
+        .input-group {
+            display: flex;
+            margin: 10px 0;
+        }
+        
+        .input-group input, .input-group select {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px 0 0 5px;
+        }
+        
+        .input-group button {
+            padding: 10px 15px;
+            background: #4a6fa5;
+            color: white;
+            border: none;
+            border-radius: 0 5px 5px 0;
+            cursor: pointer;
+        }
+        
+        /* 分类和动作列表 */
+        .lists-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .lists-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .category-list, .type-list, .exercise-list {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 10px;
+        }
+        
+        .category-item, .type-item, .exercise-item {
+            padding: 8px 12px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .category-item:hover, .type-item:hover, .exercise-item:hover {
+            background: #e9ecef;
+        }
+        
+        .category-item.active, .type-item.active {
+            background: #4a6fa5;
+            color: white;
+        }
+        
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            padding: 2px 6px;
+            cursor: pointer;
+            font-size: 0.8em;
+        }
+        
+        /* 动作选择区域 */
+        .exercise-section {
+            margin-bottom: 30px;
+        }
+        
+        .exercise-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .exercise-btn {
+            padding: 12px 20px;
+            border: 2px solid #4a6fa5;
+            background: white;
+            color: #4a6fa5;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .exercise-btn.active {
+            background: #4a6fa5;
+            color: white;
+        }
+        
+        /* 计数区域 */
+        .counter-section {
+            text-align: center;
+            margin: 40px 0;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .count-display {
+            font-size: 4em;
+            font-weight: bold;
+            color: #4a6fa5;
+            margin: 20px 0;
+        }
+        
+        .counters-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .counter-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .counter-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #28a745;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .btn:active {
+            transform: scale(0.95);
+        }
+        
+        .btn-primary {
+            background: #4a6fa5;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-warning {
+            background: #ffc107;
+            color: black;
+        }
+        
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+        
+        /* 本次训练内容 */
+        .session-section {
+            background: #e9f7ef;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #28a745;
+        }
+        
+        .session-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .session-exercises {
+            max-height: 150px;
+            overflow-y: auto;
+            margin: 10px 0;
+        }
+        
+        .session-exercise {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .session-exercise:last-child {
+            border-bottom: none;
+        }
+        
+        /* 休息计时器 */
+        .timer-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 30px 0;
+            text-align: center;
+        }
+        
+        .timer-display {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .timer-active {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        /* 训练历史 */
+        .history-section {
+            margin-top: 40px;
+        }
+        
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 10px;
+        }
+        
+        .history-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        .history-details {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .count-display {
+                font-size: 3em;
+            }
+            
+            .counters-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏋️ 我的健身记录 - 专业版</h1>
+            <p>三级分类管理，精确记录训练数据</p>
+        </div>
+        
+        <div class="main-content">
+            <!-- 分类管理 -->
+            <div class="management-section">
+                <div class="management-card">
+                    <h3>添加训练部位</h3>
+                    <div class="input-group">
+                        <input type="text" id="categoryInput" placeholder="如：胸部">
+                        <button onclick="addCategory()">添加</button>
+                    </div>
+                    
+                    <h4>训练部位</h4>
+                    <div class="category-list" id="categoryList">
+                        <!-- 训练部位列表由JavaScript动态生成 -->
+                    </div>
+                </div>
+                
+                <div class="management-card">
+                    <h3>添加训练类型</h3>
+                    <div class="input-group">
+                        <input type="text" id="typeInput" placeholder="如：推举动作">
+                        <button onclick="addType()">添加</button>
+                    </div>
+                    
+                    <h4>训练类型</h4>
+                    <div class="type-list" id="typeList">
+                        <!-- 训练类型列表由JavaScript动态生成 -->
+                    </div>
+                </div>
+                
+                <div class="management-card">
+                    <h3>添加训练动作</h3>
+                    <div class="input-group">
+                        <input type="text" id="exerciseInput" placeholder="如：杠铃卧推">
+                        <button onclick="addExercise()">添加</button>
+                    </div>
+                    
+                    <h4>训练动作</h4>
+                    <div class="exercise-list" id="exerciseList">
+                        <!-- 训练动作列表由JavaScript动态生成 -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 动作选择 -->
+            <div class="exercise-section">
+                <h2>选择训练动作</h2>
+                <div class="exercise-buttons" id="exerciseButtons">
+                    <!-- 按钮由JavaScript动态生成 -->
+                </div>
+            </div>
+            
+            <!-- 本次训练内容 -->
+            <div class="session-section">
+                <div class="session-header">
+                    <h3>本次训练内容</h3>
+                    <button class="btn btn-warning" onclick="clearSession()" style="padding: 8px 15px; font-size: 0.9em;">清空本次训练</button>
+                </div>
+                <div class="session-exercises" id="sessionExercises">
+                    <!-- 本次训练中的动作由JavaScript动态生成 -->
+                </div>
+                <p>总组数: <strong id="sessionTotalSets">0</strong></p>
+                <p>开始时间: <strong id="sessionStartTime">未开始</strong></p>
+            </div>
+            
+            <!-- 计数区域 -->
+            <div class="counter-section">
+                <h3>当前动作: <span id="currentExercise">请先选择动作</span></h3>
+                
+                <div class="counters-container">
+                    <div class="counter-card">
+                        <h4>当前动作组数</h4>
+                        <div class="counter-value" id="currentExerciseSets">0</div>
+                        <p>当前动作完成的组数</p>
+                    </div>
+                    
+                    <div class="counter-card">
+                        <h4>总训练组数</h4>
+                        <div class="counter-value" id="totalSets">0</div>
+                        <p>本次训练所有动作总组数</p>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-info" onclick="startTraining()" id="startTrainingBtn">开始训练</button>
+                    <button class="btn btn-primary" onclick="completeSet()">完成一组</button>
+                    <button class="btn btn-warning" onclick="changeExercise()">换动作</button>
+                    <button class="btn btn-success" onclick="recordWorkout()">记录训练</button>
+                </div>
+            </div>
+            
+            <!-- 休息计时器 -->
+            <div class="timer-section" id="timerSection">
+                <h3>休息计时器</h3>
+                <div class="timer-display" id="timerDisplay">60</div>
+                <p>剩余休息时间（秒）</p>
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="startRestTimer()" id="startRestBtn">开始休息</button>
+                    <button class="btn btn-warning" onclick="extendRestTime()" id="extendRestBtn" style="display: none;">延长休息</button>
+                    <button class="btn btn-warning" onclick="setRestTime()">设置时间</button>
+                    <button class="btn btn-warning" onclick="skipRest()" style="display:none;" id="skipBtn">跳过</button>
+                </div>
+            </div>
+            
+            <!-- 训练历史 -->
+            <div class="history-section">
+                <h3>训练历史</h3>
+                <div class="history-list" id="historyList">
+                    <!-- 历史记录由JavaScript动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 健身数据 - 三级分类结构
+        let workoutData = {
+            currentCategory: null,      // 当前训练部位
+            currentType: null,          // 当前训练类型
+            currentExercise: null,      // 当前训练动作
+            currentExerciseSets: 0,     // 当前动作组数
+            totalSets: 0,               // 总训练组数
+            restTime: 60,
+            isResting: false,
+            workoutHistory: [],
+            currentTimer: null,         // 计时器引用
+            totalRestTime: 0,           // 本次训练总休息时间（秒）
+            timeLeft: 60,               // 剩余休息时间
+            trainingStarted: false,      // 训练是否已开始
+            
+            // 本次训练内容
+            currentSession: {
+                startTime: null,
+                exercises: [], // 格式: {category, type, exercise, sets}
+                totalSets: 0,
+                totalRestTime: 0
+            },
+            
+            // 三级分类数据结构
+            categories: {
+                '胸部': {
+                    '推举动作': ['杠铃卧推', '哑铃卧推', '上斜卧推'],
+                    '夹胸动作': ['哑铃飞鸟', '器械夹胸', '龙门架夹胸']
+                },
+                '背部': {
+                    '划船类': ['杠铃划船', 'T杠划船', '坐姿划船'],
+                    '下拉类': ['引体向上', '高位下拉', '直臂下压']
+                },
+                '腿部': {
+                    '深蹲类': ['杠铃深蹲', '哈克深蹲', '箭步蹲'],
+                    '腿举类': ['腿举', '腿屈伸', '腿弯举']
+                },
+                '肩部': {
+                    '推举类': ['哑铃推举', '杠铃推举', '器械推举'],
+                    '平举类': ['侧平举', '前平举', '俯身飞鸟']
+                }
+            },
+            
+            // 计时器控制变量
+            autoRestEnabled: true,
+            lastActionWasCompleteSet: false
+        };
+
+        // 初始化页面
+        function initializePage() {
+            loadData();
+            
+            if (!workoutData.currentSession.startTime) {
+                startNewSession();
+            } else {
+                workoutData.trainingStarted = !!workoutData.currentSession.startTime;
+                updateStartTrainingButton();
+            }
+            
+            renderCategories();
+            renderTypes();
+            renderExercises();
+            renderSession();
+            renderHistory();
+            updateDisplay();
+            
+            // 默认选择第一个训练部位
+            if (Object.keys(workoutData.categories).length > 0) {
+                selectCategory(Object.keys(workoutData.categories)[0]);
+            }
+        }
+
+        // 开始新的训练会话
+        function startNewSession() {
+            workoutData.currentSession = {
+                startTime: null,
+                exercises: [],
+                totalSets: 0,
+                totalRestTime: 0
+            };
+            workoutData.totalSets = 0;
+            workoutData.currentExerciseSets = 0;
+            workoutData.totalRestTime = 0;
+            workoutData.lastActionWasCompleteSet = false;
+            workoutData.trainingStarted = false;
+            updateStartTrainingButton();
+            saveData();
+        }
+
+        // 开始训练
+        function startTraining() {
+            if (workoutData.trainingStarted) {
+                if (confirm('确定要重新开始训练吗？当前训练进度将丢失。')) {
+                    startNewSession();
+                    renderSession();
+                    updateDisplay();
+                }
+            } else {
+                workoutData.currentSession.startTime = new Date();
+                workoutData.trainingStarted = true;
+                updateStartTrainingButton();
+                renderSession();
+                saveData();
+                
+                alert('训练已开始！开始时间: ' + workoutData.currentSession.startTime.toLocaleTimeString('zh-CN'));
+            }
+        }
+
+        // 更新开始训练按钮
+        function updateStartTrainingButton() {
+            const btn = document.getElementById('startTrainingBtn');
+            if (workoutData.trainingStarted) {
+                btn.textContent = '重新开始';
+                btn.className = 'btn btn-warning';
+            } else {
+                btn.textContent = '开始训练';
+                btn.className = 'btn btn-info';
+            }
+        }
+
+        // 加载保存的数据
+        function loadData() {
+            const saved = localStorage.getItem('workoutData');
+            if (saved) {
+                const data = JSON.parse(saved);
+                workoutData = { 
+                    ...workoutData, 
+                    ...data,
+                    categories: { ...workoutData.categories, ...(data.categories || {}) }
+                };
+                
+                if (!workoutData.currentSession) {
+                    workoutData.currentSession = {
+                        startTime: null,
+                        exercises: [],
+                        totalSets: 0,
+                        totalRestTime: 0
+                    };
+                }
+                
+                if (workoutData.isResting && !workoutData.currentTimer) {
+                    workoutData.isResting = false;
+                }
+                
+                workoutData.trainingStarted = !!workoutData.currentSession.startTime;
+            }
+        }
+
+        // 保存数据
+        function saveData() {
+            localStorage.setItem('workoutData', JSON.stringify(workoutData));
+        }
+
+        // 添加训练部位
+        function addCategory() {
+            const input = document.getElementById('categoryInput');
+            const categoryName = input.value.trim();
+            
+            if (!categoryName) {
+                alert('请输入训练部位名称');
+                return;
+            }
+            
+            if (workoutData.categories[categoryName]) {
+                alert('该训练部位已存在');
+                return;
+            }
+            
+            // 添加新训练部位
+            workoutData.categories[categoryName] = {};
+            input.value = '';
+            
+            renderCategories();
+            saveData();
+            
+            // 自动选择新添加的训练部位
+            selectCategory(categoryName);
+        }
+
+        // 添加训练类型
+        function addType() {
+            if (!workoutData.currentCategory) {
+                alert('请先选择训练部位');
+                return;
+            }
+            
+            const input = document.getElementById('typeInput');
+            const typeName = input.value.trim();
+            
+            if (!typeName) {
+                alert('请输入训练类型名称');
+                return;
+            }
+            
+            if (workoutData.categories[workoutData.currentCategory][typeName]) {
+                alert('该训练类型已存在');
+                return;
+            }
+            
+            // 添加新训练类型
+            workoutData.categories[workoutData.currentCategory][typeName] = [];
+            input.value = '';
+            
+            renderTypes();
+            saveData();
+            
+            // 自动选择新添加的训练类型
+            selectType(typeName);
+        }
+
+        // 添加训练动作
+        function addExercise() {
+            if (!workoutData.currentCategory || !workoutData.currentType) {
+                alert('请先选择训练部位和训练类型');
+                return;
+            }
+            
+            const input = document.getElementById('exerciseInput');
+            const exerciseName = input.value.trim();
+            
+            if (!exerciseName) {
+                alert('请输入训练动作名称');
+                return;
+            }
+            
+            if (workoutData.categories[workoutData.currentCategory][workoutData.currentType].includes(exerciseName)) {
+                alert('该训练动作已存在');
+                return;
+            }
+            
+            // 添加新训练动作
+            workoutData.categories[workoutData.currentCategory][workoutData.currentType].push(exerciseName);
+            input.value = '';
+            
+            renderExercises();
+            renderExerciseButtons();
+            saveData();
+        }
+
+        // 删除训练部位
+        function deleteCategory(categoryName) {
+            if (!confirm(`确定要删除训练部位"${categoryName}"及其所有训练类型和训练动作吗？`)) {
+                return;
+            }
+            
+            delete workoutData.categories[categoryName];
+            
+            // 如果删除的是当前选中的训练部位，重置选择
+            if (workoutData.currentCategory === categoryName) {
+                workoutData.currentCategory = null;
+                workoutData.currentType = null;
+                workoutData.currentExercise = null;
+            }
+            
+            renderCategories();
+            renderTypes();
+            renderExercises();
+            renderExerciseButtons();
+            updateDisplay();
+            saveData();
+        }
+
+        // 删除训练类型
+        function deleteType(typeName) {
+            if (!workoutData.currentCategory) return;
+            
+            if (!confirm(`确定要删除训练类型"${typeName}"及其所有训练动作吗？`)) {
+                return;
+            }
+            
+            delete workoutData.categories[workoutData.currentCategory][typeName];
+            
+            // 如果删除的是当前选中的训练类型，重置选择
+            if (workoutData.currentType === typeName) {
+                workoutData.currentType = null;
+                workoutData.currentExercise = null;
+            }
+            
+            renderTypes();
+            renderExercises();
+            renderExerciseButtons();
+            updateDisplay();
+            saveData();
+        }
+
+        // 删除训练动作
+        function deleteExercise(exerciseName) {
+            if (!workoutData.currentCategory || !workoutData.currentType) return;
+            
+            if (!confirm(`确定要删除训练动作"${exerciseName}"吗？`)) {
+                return;
+            }
+            
+            const index = workoutData.categories[workoutData.currentCategory][workoutData.currentType].indexOf(exerciseName);
+            if (index > -1) {
+                workoutData.categories[workoutData.currentCategory][workoutData.currentType].splice(index, 1);
+            }
+            
+            // 如果删除的是当前选中的训练动作，重置选择
+            if (workoutData.currentExercise === exerciseName) {
+                workoutData.currentExercise = null;
+            }
+            
+            renderExercises();
+            renderExerciseButtons();
+            updateDisplay();
+            saveData();
+        }
+
+        // 选择训练部位
+        function selectCategory(categoryName) {
+            workoutData.currentCategory = categoryName;
+            workoutData.currentType = null;
+            workoutData.currentExercise = null;
+            workoutData.currentExerciseSets = 0;
+            workoutData.lastActionWasCompleteSet = false;
+            
+            renderCategories();
+            renderTypes();
+            renderExercises();
+            renderExerciseButtons();
+            updateDisplay();
+            saveData();
+        }
+
+        // 选择训练类型
+        function selectType(typeName) {
+            workoutData.currentType = typeName;
+            workoutData.currentExercise = null;
+            workoutData.currentExerciseSets = 0;
+            workoutData.lastActionWasCompleteSet = false;
+            
+            renderTypes();
+            renderExercises();
+            renderExerciseButtons();
+            updateDisplay();
+            saveData();
+        }
+
+        // 选择训练动作
+        function selectExercise(exerciseName) {
+            workoutData.currentExercise = exerciseName;
+            workoutData.currentExerciseSets = 0;
+            workoutData.lastActionWasCompleteSet = false;
+            
+            renderExerciseButtons();
+            updateDisplay();
+            saveData();
+        }
+
+        // 渲染训练部位列表
+        function renderCategories() {
+            const container = document.getElementById('categoryList');
+            container.innerHTML = '';
+            
+            if (Object.keys(workoutData.categories).length === 0) {
+                container.innerHTML = '<div class="category-item">暂无训练部位</div>';
+                return;
+            }
+            
+            Object.keys(workoutData.categories).forEach(category => {
+                const item = document.createElement('div');
+                item.className = `category-item ${category === workoutData.currentCategory ? 'active' : ''}`;
+                item.innerHTML = `
+                    <span>${category}</span>
+                    <button class="delete-btn" onclick="event.stopPropagation(); deleteCategory('${category}')">删除</button>
+                `;
+                item.onclick = () => selectCategory(category);
+                container.appendChild(item);
+            });
+        }
+
+        // 渲染训练类型列表
+        function renderTypes() {
+            const container = document.getElementById('typeList');
+            container.innerHTML = '';
+            
+            if (!workoutData.currentCategory || Object.keys(workoutData.categories[workoutData.currentCategory]).length === 0) {
+                container.innerHTML = '<div class="type-item">该训练部位下暂无训练类型</div>';
+                return;
+            }
+            
+            Object.keys(workoutData.categories[workoutData.currentCategory]).forEach(type => {
+                const item = document.createElement('div');
+                item.className = `type-item ${type === workoutData.currentType ? 'active' : ''}`;
+                item.innerHTML = `
+                    <span>${type}</span>
+                    <button class="delete-btn" onclick="event.stopPropagation(); deleteType('${type}')">删除</button>
+                `;
+                item.onclick = () => selectType(type);
+                container.appendChild(item);
+            });
+        }
+
+        // 渲染训练动作列表
+        function renderExercises() {
+            const container = document.getElementById('exerciseList');
+            container.innerHTML = '';
+            
+            if (!workoutData.currentCategory || !workoutData.currentType || 
+                workoutData.categories[workoutData.currentCategory][workoutData.currentType].length === 0) {
+                container.innerHTML = '<div class="exercise-item">该训练类型下暂无训练动作</div>';
+                return;
+            }
+            
+            workoutData.categories[workoutData.currentCategory][workoutData.currentType].forEach(exercise => {
+                const item = document.createElement('div');
+                item.className = 'exercise-item';
+                item.innerHTML = `
+                    <span>${exercise}</span>
+                    <button class="delete-btn" onclick="event.stopPropagation(); deleteExercise('${exercise}')">删除</button>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // 渲染训练动作按钮
+        function renderExerciseButtons() {
+            const container = document.getElementById('exerciseButtons');
+            container.innerHTML = '';
+            
+            if (!workoutData.currentCategory || !workoutData.currentType || 
+                workoutData.categories[workoutData.currentCategory][workoutData.currentType].length === 0) {
+                container.innerHTML = '<div>请先添加训练动作</div>';
+                return;
+            }
+            
+            workoutData.categories[workoutData.currentCategory][workoutData.currentType].forEach(exercise => {
+                const button = document.createElement('button');
+                button.className = `exercise-btn ${exercise === workoutData.currentExercise ? 'active' : ''}`;
+                button.textContent = exercise;
+                button.onclick = () => selectExercise(exercise);
+                container.appendChild(button);
+            });
+        }
+
+        // 完成一组
+        function completeSet() {
+            if (!workoutData.trainingStarted) {
+                alert('请先点击"开始训练"按钮开始训练');
+                return;
+            }
+            
+            if (!workoutData.currentExercise) {
+                alert('请先选择训练动作');
+                return;
+            }
+            
+            // 增加组数计数
+            workoutData.currentExerciseSets++;
+            workoutData.totalSets++;
+            
+            // 自动更新训练会话
+            updateSession();
+            
+            updateDisplay();
+            saveData();
+            
+            // 标记上次操作是完成一组
+            workoutData.lastActionWasCompleteSet = true;
+            
+            // 每次完成一组后自动开始休息计时
+            if (workoutData.autoRestEnabled && !workoutData.isResting) {
+                startRestTimer();
+            }
+        }
+
+        // 更新训练会话
+        function updateSession() {
+            if (!workoutData.currentExercise) return;
+            
+            // 检查是否已经存在相同的动作记录
+            const existingIndex = workoutData.currentSession.exercises.findIndex(
+                ex => ex.exercise === workoutData.currentExercise && 
+                      ex.category === workoutData.currentCategory &&
+                      ex.type === workoutData.currentType
+            );
+            
+            if (existingIndex >= 0) {
+                // 更新现有记录
+                workoutData.currentSession.exercises[existingIndex].sets = workoutData.currentExerciseSets;
+            } else {
+                // 添加新记录
+                workoutData.currentSession.exercises.push({
+                    category: workoutData.currentCategory,
+                    type: workoutData.currentType,
+                    exercise: workoutData.currentExercise,
+                    sets: workoutData.currentExerciseSets
+                });
+            }
+            
+            // 更新会话总组数
+            workoutData.currentSession.totalSets = workoutData.totalSets;
+            
+            renderSession();
+        }
+
+        // 换动作
+        function changeExercise() {
+            if (!workoutData.currentCategory || !workoutData.currentType) {
+                alert('请先选择训练部位和训练类型');
+                return;
+            }
+            
+            const exercises = workoutData.categories[workoutData.currentCategory][workoutData.currentType];
+            if (exercises.length === 0) {
+                alert('该训练类型下没有训练动作');
+                return;
+            }
+            
+            let currentIndex = 0;
+            if (workoutData.currentExercise) {
+                currentIndex = exercises.indexOf(workoutData.currentExercise);
+            }
+            
+            const nextIndex = (currentIndex + 1) % exercises.length;
+            selectExercise(exercises[nextIndex]);
+            
+            // 换动作后不自动开始休息计时
+            workoutData.lastActionWasCompleteSet = false;
+        }
+
+        // 渲染本次训练内容
+        function renderSession() {
+            const container = document.getElementById('sessionExercises');
+            const totalSetsElement = document.getElementById('sessionTotalSets');
+            const startTimeElement = document.getElementById('sessionStartTime');
+            
+            totalSetsElement.textContent = workoutData.currentSession.totalSets;
+            
+            if (workoutData.currentSession.startTime) {
+                startTimeElement.textContent = workoutData.currentSession.startTime.toLocaleTimeString('zh-CN');
+            } else {
+                startTimeElement.textContent = '未开始';
+            }
+            
+            if (workoutData.currentSession.exercises.length === 0) {
+                container.innerHTML = '<div class="session-exercise">暂无训练动作记录</div>';
+                return;
+            }
+            
+            container.innerHTML = '';
+            workoutData.currentSession.exercises.forEach(exercise => {
+                const item = document.createElement('div');
+                item.className = 'session-exercise';
+                item.innerHTML = `
+                    <span>${exercise.category} > ${exercise.type} > ${exercise.exercise}</span>
+                    <span>${exercise.sets}组</span>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // 清空本次训练
+        function clearSession() {
+            if (confirm('确定要清空本次训练内容吗？所有未保存的训练记录将丢失。')) {
+                startNewSession();
+                renderSession();
+                updateDisplay();
+            }
+        }
+
+        // 开始休息计时
+        function startRestTimer() {
+            // 如果已经在休息中，先结束当前计时
+            if (workoutData.isResting) {
+                endRestTimer();
+            }
+            
+            workoutData.isResting = true;
+            workoutData.timeLeft = workoutData.restTime;
+            
+            const timerSection = document.getElementById('timerSection');
+            const skipBtn = document.getElementById('skipBtn');
+            const startRestBtn = document.getElementById('startRestBtn');
+            const extendRestBtn = document.getElementById('extendRestBtn');
+            const timerDisplay = document.getElementById('timerDisplay');
+            
+            timerSection.classList.add('timer-active');
+            skipBtn.style.display = 'block';
+            startRestBtn.style.display = 'none';
+            extendRestBtn.style.display = 'block';
+            
+            timerDisplay.textContent = workoutData.timeLeft;
+            
+            // 清除可能存在的旧计时器
+            if (workoutData.currentTimer) {
+                clearInterval(workoutData.currentTimer);
+            }
+            
+            // 创建新计时器
+            workoutData.currentTimer = setInterval(() => {
+                workoutData.timeLeft--;
+                timerDisplay.textContent = workoutData.timeLeft;
+                
+                if (workoutData.timeLeft <= 0) {
+                    clearInterval(workoutData.currentTimer);
+                    // 记录完整的休息时间
+                    workoutData.totalRestTime += workoutData.restTime;
+                    workoutData.currentSession.totalRestTime = workoutData.totalRestTime;
+                    endRestTimer();
+                    
+                    // 播放提示音
+                    playBeepSound();
+                }
+            }, 1000);
+            
+            saveData();
+        }
+
+        // 延长休息时间
+        function extendRestTime() {
+            if (!workoutData.isResting) {
+                alert('请先开始休息计时');
+                return;
+            }
+            
+            const currentTimeLeft = workoutData.timeLeft;
+            const extendTime = prompt(`当前剩余休息时间: ${currentTimeLeft}秒\n请输入要延长的休息时间（秒）:`, "30");
+            
+            if (extendTime && !isNaN(extendTime) && extendTime > 0) {
+                const extendSeconds = parseInt(extendTime);
+                workoutData.timeLeft += extendSeconds;
+                
+                // 更新显示
+                document.getElementById('timerDisplay').textContent = workoutData.timeLeft;
+                
+                // 重新计算总休息时间（减去之前记录的，加上新的总时间）
+                const newTotalRestTime = workoutData.restTime + extendSeconds;
+                workoutData.totalRestTime += extendSeconds;
+                workoutData.currentSession.totalRestTime = workoutData.totalRestTime;
+                
+                alert(`休息时间已延长 ${extendSeconds} 秒\n新的剩余休息时间: ${workoutData.timeLeft} 秒`);
+                saveData();
+            }
+        }
+
+        // 结束休息
+        function endRestTimer() {
+            workoutData.isResting = false;
+            const timerSection = document.getElementById('timerSection');
+            const skipBtn = document.getElementById('skipBtn');
+            const startRestBtn = document.getElementById('startRestBtn');
+            const extendRestBtn = document.getElementById('extendRestBtn');
+            
+            timerSection.classList.remove('timer-active');
+            skipBtn.style.display = 'none';
+            startRestBtn.style.display = 'block';
+            extendRestBtn.style.display = 'none';
+            
+            // 清除计时器
+            if (workoutData.currentTimer) {
+                clearInterval(workoutData.currentTimer);
+                workoutData.currentTimer = null;
+            }
+            
+            // 重置计时器显示
+            document.getElementById('timerDisplay').textContent = workoutData.restTime;
+            
+            saveData();
+        }
+
+        // 播放提示音
+        function playBeepSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                oscillator.connect(audioContext.destination);
+                oscillator.start();
+                setTimeout(() => oscillator.stop(), 200);
+            } catch (e) {
+                // 忽略错误
+            }
+        }
+
+        // 跳过休息
+        function skipRest() {
+            // 如果跳过休息，记录实际休息的时间
+            const timeLeft = parseInt(document.getElementById('timerDisplay').textContent);
+            const actualRestTime = workoutData.restTime - timeLeft;
+            workoutData.totalRestTime += actualRestTime;
+            workoutData.currentSession.totalRestTime = workoutData.totalRestTime;
+            
+            endRestTimer();
+        }
+
+        // 设置休息时间
+        function setRestTime() {
+            const newTime = prompt('请输入休息时间（秒）:', workoutData.restTime);
+            if (newTime && !isNaN(newTime) && newTime > 0) {
+                workoutData.restTime = parseInt(newTime);
+                document.getElementById('timerDisplay').textContent = workoutData.restTime;
+                saveData();
+            }
+        }
+
+        // 记录训练
+        function recordWorkout() {
+            if (!workoutData.trainingStarted) {
+                alert('请先点击"开始训练"按钮开始训练');
+                return;
+            }
+            
+            if (workoutData.currentSession.exercises.length === 0) {
+                alert('请先完成至少一组训练');
+                return;
+            }
+            
+            // 确保当前动作的组数已保存到会话
+            if (workoutData.currentExercise && workoutData.currentExerciseSets > 0) {
+                updateSession();
+            }
+            
+            const endTime = new Date();
+            const startTime = workoutData.currentSession.startTime;
+            const totalDuration = Math.floor((endTime - startTime) / 1000); // 总时长（秒）
+            
+            // 计算实际训练时长（总时长 - 休息时长）
+            const actualTrainingTime = Math.max(0, totalDuration - workoutData.totalRestTime);
+            
+            const workout = {
+                date: startTime.toLocaleString('zh-CN', { 
+                    year: 'numeric', 
+                    month: 'long',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }),
+                startTime: startTime.toLocaleString('zh-CN', { 
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }),
+                endTime: endTime.toLocaleString('zh-CN', { 
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }),
+                dateObj: startTime, // 保存日期对象用于排序
+                exercises: [...workoutData.currentSession.exercises], // 深拷贝
+                totalSets: workoutData.currentSession.totalSets,
+                totalDuration: totalDuration, // 总时长（秒）
+                totalRestTime: workoutData.totalRestTime, // 总休息时间（秒）
+                actualTrainingTime: actualTrainingTime // 实际训练时长（秒）
+            };
+            
+            workoutData.workoutHistory.unshift(workout);
+            
+            // 开始新的训练会话
+            startNewSession();
+            
+            renderSession();
+            renderHistory();
+            updateDisplay();
+            saveData();
+            
+            // 计算并显示时长信息
+            const totalMinutes = Math.floor(totalDuration / 60);
+            const totalSeconds = totalDuration % 60;
+            const restMinutes = Math.floor(workoutData.totalRestTime / 60);
+            const actualMinutes = Math.floor(actualTrainingTime / 60);
+            
+            alert(`训练已记录！\n总组数: ${workout.totalSets}组\n动作数量: ${workout.exercises.length}个\n训练时长: ${totalMinutes}分钟${totalSeconds}秒\n实际训练: ${actualMinutes}分钟`);
+        }
+
+        // 渲染历史记录
+        function renderHistory() {
+            const container = document.getElementById('historyList');
+            container.innerHTML = '';
+            
+            if (workoutData.workoutHistory.length === 0) {
+                container.innerHTML = '<div class="history-item">暂无训练记录</div>';
+                return;
+            }
+            
+            // 按日期排序（最新的在前面）
+            workoutData.workoutHistory.sort((a, b) => {
+                if (a.dateObj && b.dateObj) {
+                    return new Date(b.dateObj) - new Date(a.dateObj);
+                }
+                return 0;
+            });
+            
+            workoutData.workoutHistory.forEach((workout, index) => {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                
+                // 格式化日期显示
+                const dateObj = workout.dateObj ? new Date(workout.dateObj) : new Date();
+                const year = dateObj.getFullYear();
+                const month = dateObj.getMonth() + 1;
+                const day = dateObj.getDate();
+                
+                // 计算时长
+                const totalMinutes = Math.floor(workout.totalDuration / 60);
+                const totalSeconds = workout.totalDuration % 60;
+                const restMinutes = Math.floor(workout.totalRestTime / 60);
+                const restSeconds = workout.totalRestTime % 60;
+                const actualMinutes = Math.floor(workout.actualTrainingTime / 60);
+                const actualSeconds = workout.actualTrainingTime % 60;
+                
+                let exercisesHtml = '';
+                workout.exercises.forEach(exercise => {
+                    exercisesHtml += `<div class="history-exercise">${exercise.category} > ${exercise.type} > ${exercise.exercise} - ${exercise.sets}组</div>`;
+                });
+                
+                item.innerHTML = `
+                    <div class="history-header">${year}年${month}月${day}日 - 开始时间: ${workout.startTime} - 结束时间: ${workout.endTime}</div>
+                    <div class="history-details">
+                        ${exercisesHtml}
+                        <div class="history-stats">
+                            <div>总组数: ${workout.totalSets}组</div>
+                            <div class="history-duration">本次健身: ${totalMinutes}分钟${totalSeconds > 0 ? totalSeconds + '秒' : ''}</div>
+                            <div class="history-rest">休息时长: ${restMinutes}分钟${restSeconds > 0 ? restSeconds + '秒' : ''}</div>
+                            <div class="history-actual">实际训练: ${actualMinutes}分钟${actualSeconds > 0 ? actualSeconds + '秒' : ''}</div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        // 更新显示
+        function updateDisplay() {
+            document.getElementById('currentExercise').textContent = 
+                workoutData.currentExercise || '请先选择训练动作';
+            document.getElementById('currentExerciseSets').textContent = workoutData.currentExerciseSets;
+            document.getElementById('totalSets').textContent = workoutData.totalSets;
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', initializePage);
+    </script>
+</body>
+</html>
